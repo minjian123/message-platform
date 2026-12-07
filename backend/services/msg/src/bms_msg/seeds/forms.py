@@ -9,7 +9,7 @@
   （`sys_field`）。三表归**平台服务库**，故种子声明 `db_key = platform_platform`；
   服务身份仍是 `msg`，体现「产品声明、平台调度、产品执行」。
 - **幂等**：按自然键判存——业务码按 `code`、表单按 `business_id`、字段按
-  `(form_id, field_key)`；存在且**全字段同值**即跳过，存在且异值抛 `ParamError`
+  `(mid, field_key)`；存在且**全字段同值**即跳过，存在且异值抛 `ParamError`
   （由编排器事务前预检 / 分支执行拦截）。
 - **不建**：`sys_menu_form`（无菜单入口）、`sys_button` / `sys_permission`（只读投影无按钮）、
   `msg_usage` 物理表（数据由取数端点按 `data_source_key` 提供）。
@@ -155,11 +155,11 @@ async def _ensure_form(session: DbSession, *, business_id: int) -> SysForm:
 
 
 async def _ensure_field(session: DbSession, *, form_id: int, column: UsageColumn) -> SysField:
-    """按 `(form_id, field_key)` 幂等写字段。
+    """按 `(mid, field_key)` 幂等写字段。
 
     Args:
         session: XA 分支会话。
-        form_id: 表单主键。
+        form_id: 表单主键（写入基座明细归属列 `mid`；基座 2026-11-30 起明细归属统一为 `mid`）。
         column: 用量列（`UsageColumn`）。
 
     Returns:
@@ -175,7 +175,7 @@ async def _ensure_field(session: DbSession, *, form_id: int, column: UsageColumn
     existing = (
         await session.execute(
             select(SysField).where(
-                SysField.form_id == form_id,
+                SysField.mid == form_id,
                 SysField.field_key == key,
                 SysField.deleted_at.is_(None),
             )
@@ -183,7 +183,7 @@ async def _ensure_field(session: DbSession, *, form_id: int, column: UsageColumn
     ).scalar_one_or_none()
     if existing is None:
         created = SysField(
-            form_id=form_id,
+            mid=form_id,
             field_key=key,
             name=name,
             type=field_type,

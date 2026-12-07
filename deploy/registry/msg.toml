@@ -125,7 +125,7 @@ status = "enabled"
 [seeds.tables]
 sys_business = "code"
 sys_form = "business_id"
-sys_field = "form_id,field_key"
+sys_field = "mid,field_key"
 
 # ---- 权限码种子（05-3；平台权限字典 sys_business / sys_action / sys_permission）----
 # 产品自持声明、平台统一调度；已存在的业务码 / 动作码原样保留（名称归平台维护），只补齐缺失行。

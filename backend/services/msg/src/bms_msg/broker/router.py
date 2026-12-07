@@ -92,7 +92,8 @@ class TopicRouter:
         if cache is not None:
             cached = cache.get(tenant_id=self._tenant_id, namespace=namespace, name=name)
             if cached is not None:
-                _LOGGER.info(
+                # 命中是高频正常路径（每个消费轮询都会走），降为 DEBUG；未命中仍留 INFO 供排障看耗时
+                _LOGGER.debug(
                     "msg_topic_cache",
                     outcome="hit",
                     tenant_id=self._tenant_id,

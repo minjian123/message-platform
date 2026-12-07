@@ -218,7 +218,7 @@ def test_manifest_declares_seed_and_allowlist() -> None:
     assert seed["tables"] == {
         "sys_business": "code",
         "sys_form": "business_id",
-        "sys_field": "form_id,field_key",
+        "sys_field": "mid,field_key",
     }
 
 
