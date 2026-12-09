@@ -108,41 +108,19 @@ quota_unit = "qps"
 quota_period = "none"
 status = "enabled"
 
-# ---- 种子（第六类记录；平台统一编排，一个 XA 全局事务内执行）----
-# 写平台服务库（sys_business / sys_form / sys_field）；不建菜单关联（sys_menu_form）、
-# 不建按钮 / 权限码。入口在平台编排的 XA 分支内只 flush、不自行 commit。
-# 种子名须以产品键 `msg-` 开头（平台装载期校验）；module 取服务包 `bms_msg`，不是顶层 `msg`。
-[[seeds]]
-name = "msg-usage-forms"
-service = "msg"
-db_key = "platform_platform"
-module = "bms_msg.seeds.forms"
-entry = "seed_usage_forms"
-after = []
-description = "消息平台用量表单与字段（业务码 msg_usage + 表单 + 四字段）"
-status = "enabled"
-
-[seeds.tables]
-sys_business = "code"
-sys_form = "business_id"
-sys_field = "mid,field_key"
-
-# ---- 权限码种子（05-3；平台权限字典 sys_business / sys_action / sys_permission）----
-# 产品自持声明、平台统一调度；已存在的业务码 / 动作码原样保留（名称归平台维护），只补齐缺失行。
-[[seeds]]
-name = "msg-permissions"
-service = "msg"
-db_key = "platform_platform"
-module = "bms_msg.seeds.permissions"
-entry = "seed_permissions"
-after = []
-description = "消息平台权限码（业务码 msg × query/manage/publish/consume/rpc）"
-status = "enabled"
-
-[seeds.tables]
-sys_business = "code"
-sys_action = "code"
-sys_permission = "business_id,action_id"
+# ---- 能力（第五类记录；07B `02_07` 起权限码改由平台按声明落地）----
+# 口径：**写平台库的种子统一由平台执行**（`sys_business` / `sys_permission` 归平台库），产品只声明。
+# 平台通用种子 `seed-product-codes` 从这里的 `permission_codes` 派生业务码 `msg` 与五组权限码，
+# 动作码 `query` / `manage` / `publish` / `consume` / `rpc` 复用平台已登记的动作字典。
+# 用量表单（`sys_business msg_usage` + `sys_form` + `sys_field`）暂无可声明渠道，本轮退场，
+# 待「产品自持声明补表单段」落地后由平台通用种子补齐（见 07B `02_07` 遗留台账）。
+[[collaborations]]
+name = "msg.msg.admin-codes"
+domain = "msg"
+kind = "codes"
+permission_codes = ["msg:query", "msg:manage", "msg:publish", "msg:consume", "msg:rpc"]
+contract_version = "0.1.0"
+default_consumers = ["platform"]
 
 # ---- 错误码（第七类记录；段位取自本文件服务行 errcode_segment = "35"）----
 # 6 位码 = 2 位段 + 4 位序号；与 `backend/services/msg/src/bms_msg/errors.py` 的 `MsgErrorCode`

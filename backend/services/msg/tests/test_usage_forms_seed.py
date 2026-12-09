@@ -199,7 +199,7 @@ async def test_seed_does_not_commit(platform_session: AsyncSession) -> None:
 
 
 def test_manifest_declares_seed_and_allowlist() -> None:
-    """`msg.toml` 种子声明字段完整，`allowlist` 与四列常量同名闭合。"""
+    """`msg.toml` 数据源声明字段完整；表单种子已撤场（07B `02_07`），权限码改由能力段声明。"""
     payload = tomllib.loads(_MANIFEST.read_text(encoding="utf-8"))
     sources = {str(item["data_source_key"]): item for item in payload["data_sources"]}
     assert sources["msg_tenant_usage"]["allowlist"] == [column.key for column in USAGE_COLUMNS]
@@ -207,25 +207,19 @@ def test_manifest_declares_seed_and_allowlist() -> None:
     assert sources["msg_quota_bytes"]["quota_unit"] == "bytes"
     assert sources["msg_quota_rate"]["quota_unit"] == "qps"
 
-    seeds = payload["seeds"]
-    assert [seed["name"] for seed in seeds] == ["msg-usage-forms", "msg-permissions"]
-    seed = seeds[0]
-    assert seed["name"] == "msg-usage-forms"
-    assert seed["service"] == "msg"
-    assert seed["db_key"] == "platform_platform"
-    assert seed["module"] == "bms_msg.seeds.forms"
-    assert seed["entry"] == "seed_usage_forms"
-    assert seed["tables"] == {
-        "sys_business": "code",
-        "sys_form": "business_id",
-        "sys_field": "mid,field_key",
-    }
+    # 写平台库的种子只能由平台执行：产品不再声明种子，权限码改由 kind=codes 能力声明承载，
+    # 由平台通用种子 `seed-product-codes` 落地（07B `02_07`）。
+    assert "seeds" not in payload
+    codes = [item for item in payload["collaborations"] if item["kind"] == "codes"]
+    assert [item["name"] for item in codes] == ["msg.msg.admin-codes"]
+    assert codes[0]["permission_codes"] == ["msg:query", "msg:manage", "msg:publish", "msg:consume", "msg:rpc"]
 
 
 def test_manifest_loads_and_seed_entry_is_importable() -> None:
-    """装载期校验通过：清单可解析、种子入口可导入、`[seeds.tables]` 自然键可解析。"""
+    """装载期校验通过：清单可解析、无种子声明、能力声明与表单入口仍可导入。"""
     manifest = load_product_manifest(_MANIFEST)
-    assert [seed.name for seed in manifest.seeds] == ["msg-usage-forms", "msg-permissions"]
+    assert not manifest.seeds
+    assert [record.name for record in manifest.collaborations if record.kind == "codes"] == ["msg.msg.admin-codes"]
     module = importlib.import_module("bms_msg.seeds.forms")
     assert callable(module.__dict__.get("seed_usage_forms"))
 
