@@ -21,7 +21,7 @@ from bms_msg.api.admin.quota import (
 from bms_msg.quota.cache import QuotaCache
 from bms_msg.quota.service import QuotaService
 from bms_msg.tenant.context import CurrentTenant
-from bms_msg.usage.columns import USAGE_COLUMNS
+from bms_msg.usage.columns import usage_columns
 
 pytestmark = pytest.mark.kiwi_id(2452)
 
@@ -66,12 +66,12 @@ def _quota() -> QuotaService:
     return QuotaService(cache=QuotaCache())
 
 
-async def test_usage_endpoint_returns_columns_and_real_row() -> None:
+async def test_usage_endpoint_returns_columns_and_real_row(declared_forms: None) -> None:
     """usage 端点返回四列元数据 + 一行真实用量。"""
     response = await tenant_usage(cast("object", _FakeUsage()), _TENANT)  # type: ignore[arg-type]
     assert response.status_code == 200
     payload = json.loads(bytes(response.body))
-    assert payload["columns"] == [{"key": column.key, "label": column.label} for column in USAGE_COLUMNS]
+    assert payload["columns"] == [{"key": column.key, "label": column.label} for column in usage_columns()]
     assert payload["total"] == 1
     assert payload["items"] == [{"topic_count": 3, "partition_count": 6, "storage_bytes": 1024, "delivered_today": 9}]
 

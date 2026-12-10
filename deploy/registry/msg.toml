@@ -112,8 +112,6 @@ status = "enabled"
 # 口径：**写平台库的种子统一由平台执行**（`sys_business` / `sys_permission` 归平台库），产品只声明。
 # 平台通用种子 `seed-product-codes` 从这里的 `permission_codes` 派生业务码 `msg` 与五组权限码，
 # 动作码 `query` / `manage` / `publish` / `consume` / `rpc` 复用平台已登记的动作字典。
-# 用量表单（`sys_business msg_usage` + `sys_form` + `sys_field`）暂无可声明渠道，本轮退场，
-# 待「产品自持声明补表单段」落地后由平台通用种子补齐（见 07B `02_07` 遗留台账）。
 [[collaborations]]
 name = "msg.msg.admin-codes"
 domain = "msg"
@@ -121,6 +119,46 @@ kind = "codes"
 permission_codes = ["msg:query", "msg:manage", "msg:publish", "msg:consume", "msg:rpc"]
 contract_version = "0.1.0"
 default_consumers = ["platform"]
+
+# ---- 表单（第十一类声明记录，07B `02_08`）----
+# 用量表单：业务码 `msg_usage` + 1:1 表单 + 四字段，与 `[[data_sources]] msg_tenant_usage` 的
+# `allowlist` 四键闭合。**声明即唯一来源**：取数端点的 `columns` 从注册表视图取列（`usage/columns.py`），
+# 落库由平台通用种子 `seed-product-forms` 在平台进程执行（`sys_business` / `sys_form` / `sys_field`
+# 归平台库）；本仓不再有写这三张表的种子入口。
+[[product_forms]]
+code = "msg_usage"
+name = "消息平台用量"
+form_key = "business"
+component = ""
+status = "enabled"
+
+[[product_forms.fields]]
+field_key = "topic_count"
+name = "主题数"
+type = "number"
+sort = 1
+status = "enabled"
+
+[[product_forms.fields]]
+field_key = "partition_count"
+name = "分区数"
+type = "number"
+sort = 2
+status = "enabled"
+
+[[product_forms.fields]]
+field_key = "storage_bytes"
+name = "消息存储"
+type = "number"
+sort = 3
+status = "enabled"
+
+[[product_forms.fields]]
+field_key = "delivered_today"
+name = "今日投递量"
+type = "number"
+sort = 4
+status = "enabled"
 
 # ---- 错误码（第七类记录；段位取自本文件服务行 errcode_segment = "35"）----
 # 6 位码 = 2 位段 + 4 位序号；与 `backend/services/msg/src/bms_msg/errors.py` 的 `MsgErrorCode`

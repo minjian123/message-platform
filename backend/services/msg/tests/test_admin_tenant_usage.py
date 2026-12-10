@@ -1,6 +1,6 @@
 """06-8 租户用量管理面端点（Kiwi 2471）。
 
-覆盖：响应结构（列元数据 + 一行值 + total）、四列顺序与 `USAGE_COLUMNS` 同源、
+覆盖：响应结构（列元数据 + 一行值 + total）、四列顺序与 `usage_columns` 同源、
 `storage_bytes` 不可用透传 `null`、`msg:query` 权限依赖、错误码声明与 OpenAPI 登记。
 """
 
@@ -15,7 +15,7 @@ from pydantic import ValidationError
 
 from bms_msg.api.admin.usage import get_tenant_usage, router
 from bms_msg.tenant.context import CurrentTenant
-from bms_msg.usage.columns import USAGE_COLUMNS
+from bms_msg.usage.columns import usage_columns
 
 pytestmark = pytest.mark.kiwi_id(2471)
 
@@ -67,25 +67,25 @@ class _FakeUsage:
         return self._snapshot
 
 
-async def test_endpoint_returns_columns_and_row() -> None:
-    """端点返回四列元数据 + 一行真实用量，列顺序与 `USAGE_COLUMNS` 一致。"""
+async def test_endpoint_returns_columns_and_row(declared_forms: None) -> None:
+    """端点返回四列元数据 + 一行真实用量，列顺序与 `usage_columns` 一致。"""
     response = await get_tenant_usage(cast("object", _FakeUsage(_snapshot())), _TENANT)  # type: ignore[arg-type]
     payload = json.loads(response.model_dump_json())
     assert payload["code"] == 0
     data = payload["data"]
-    assert data["columns"] == [{"key": column.key, "label": column.label} for column in USAGE_COLUMNS]
+    assert data["columns"] == [{"key": column.key, "label": column.label} for column in usage_columns()]
     assert data["total"] == 1
     assert data["items"] == [{"topic_count": 3, "partition_count": 6, "storage_bytes": 1024, "delivered_today": 9}]
 
 
-async def test_storage_unavailable_passes_null() -> None:
+async def test_storage_unavailable_passes_null(declared_forms: None) -> None:
     """存储采集失败时该列为 null（不写 0，前端才能区分「零」与「不可用」）。"""
     response = await get_tenant_usage(cast("object", _FakeUsage(_snapshot(storage_bytes=None))), _TENANT)  # type: ignore[arg-type]
     data = json.loads(response.model_dump_json())["data"]
     assert data["items"][0]["storage_bytes"] is None
 
 
-async def test_missing_counter_is_rejected_by_contract() -> None:
+async def test_missing_counter_is_rejected_by_contract(declared_forms: None) -> None:
     """计数项缺失时由契约拒绝（不悄悄返回 null，避免前端把「坏数据」显示成零）。"""
     usage = _FakeUsage(SimpleNamespace(topic_count=1))
     with pytest.raises(ValidationError):

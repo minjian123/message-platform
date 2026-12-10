@@ -15,6 +15,7 @@
 import importlib
 from collections.abc import AsyncGenerator, AsyncIterator, Callable, Iterator
 from contextlib import AbstractAsyncContextManager, asynccontextmanager
+from pathlib import Path
 from typing import cast
 
 import pytest
@@ -66,6 +67,29 @@ MakeRequest = Callable[..., TopicCreateRequest]
 def _service_catalog() -> None:
     """确保本产品服务行已登记（命名空间 allowlist 取自服务目录合并视图）。"""
     importlib.import_module("services.module_registry")
+
+
+_MANIFEST = Path(__file__).resolve().parents[4] / "deploy" / "registry" / "msg.toml"
+"""本仓自持清单（第十一类表单声明的权威来源）。"""
+
+
+@pytest.fixture
+def declared_forms() -> Iterator[None]:
+    """装载本仓表单声明到合并视图（用量列定义取自声明，不在代码里手写）。
+
+    只注入表单记录、不注册其它类，避免污染其它用例的目录视图；用例结束复位。
+    按需取用（不做 autouse）：装配类用例会整包装载清单，不需要这份注入。
+
+    Yields:
+        None: 用例运行期。
+    """
+    from bms_core.registry.products import load_product_manifest
+    from bms_core.services.module_registry import register_product_form_records, reset_product_form_records
+
+    reset_product_form_records()
+    register_product_form_records(load_product_manifest(_MANIFEST).product_forms)
+    yield
+    reset_product_form_records()
 
 
 @pytest.fixture(autouse=True)
