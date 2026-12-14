@@ -12,7 +12,6 @@ root = "msg文档"
 
 [docs.scope]
 whitelist_dirs = ["规范/", "资料/", "用户文档/"]
-plan_dir_pattern = "^项目/[^/]+/计划/"
 
 [backend]
 root = "backend"
@@ -135,7 +134,7 @@ label = "文档：engkit links（链接与锚点）"
 cmd = ["{python}", "-m", "engkit", "links"]
 
 [[preflight.steps]]
-label = "文档：engkit docs-scope（进度类字段落点）"
+label = "文档：engkit docs-scope（工时与排期字样护栏）"
 cmd = ["{python}", "-m", "engkit", "docs-scope"]
 
 [[preflight.steps]]
