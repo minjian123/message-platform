@@ -14,12 +14,14 @@
 import itertools
 import zlib
 
+from bms_core.core.objects import BaseFrameworkObject
+
 from bms_msg.errors import MsgPartitionCountInvalidError
 
 __all__ = ["next_partition", "reset_round_robin", "select_partition"]
 
 
-class _RoundRobin:
+class _RoundRobin(BaseFrameworkObject):
     """进程内轮询计数器（`itertools.count` 的 `__next__` 为 C 实现，无需额外加锁）。"""
 
     def __init__(self) -> None:

@@ -17,6 +17,7 @@ from bms_core.core.concurrent import ConcurrentStableDict, ConcurrentStableList
 from bms_core.core.config import get_settings
 from bms_core.core.exceptions import ConfigError, ParamError
 from bms_core.core.logging import get_logger
+from bms_core.core.objects import BaseFrameworkObject, BaseValueObject
 from bms_core.db.unit_of_work import UnitOfWork
 from sqlalchemy.exc import IntegrityError
 
@@ -55,7 +56,7 @@ _LOGGER = get_logger("bms_msg.topic")
 
 
 @dataclass(frozen=True)
-class AssignmentColumns:
+class AssignmentColumns(BaseValueObject):
     """一次「建主题 / 增分区」要写入分区行的分配列（02-8）。
 
     单独成对象而非三参数散传：三列必须同源（同一分区号），拆开容易错配。
@@ -73,7 +74,7 @@ class AssignmentColumns:
     """分区级最小同步副本数（0 = 继承全局）。"""
 
 
-class TopicService:
+class TopicService(BaseFrameworkObject):
     """主题服务：创建 / 查询 / 列表 / 增分区（只增不减）。"""
 
     def __init__(

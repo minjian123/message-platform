@@ -19,7 +19,7 @@ from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 
 from bms_core.core.concurrent import ConcurrentStableList
-from bms_core.core.objects import BaseValueObject
+from bms_core.core.objects import BaseFrameworkObject, BaseValueObject
 
 from bms_msg.broker.log import MessageStore, SegmentMeta
 from bms_msg.core.config import MS_PER_SECOND, RETENTION_SCAN_WINDOW_MS, RETENTION_THROTTLE_KEY_LIMIT
@@ -59,7 +59,7 @@ class RetentionOutcome(BaseValueObject):
     """分区日志末端位点（清理不改它）。"""
 
 
-class RetentionService:
+class RetentionService(BaseFrameworkObject):
     """保留期清理（纯判定 + 一次端口写；无状态，可请求级构造）。"""
 
     def __init__(self, *, store: MessageStore, now: Callable[[], datetime] = _utcnow) -> None:
@@ -132,7 +132,7 @@ class RetentionService:
         return keep_from
 
 
-class RetentionThrottle:
+class RetentionThrottle(BaseFrameworkObject):
     """请求驱动清理的窗口表（进程级单例；01-7 详细设计 §4，02-1 补键表生命周期）。
 
     只存「每个（主题, 分区）当前窗口序号」，命中判定是一次整数比较：

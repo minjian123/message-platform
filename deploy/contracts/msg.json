@@ -11288,6 +11288,173 @@
         ]
       }
     },
+    "/api/v1/plugins": {
+      "get": {
+        "description": "插件清单（按能力分组，只读）。\n\nArgs:\n    request: 请求对象。\n    context: 入站身份（服务身份或登录态）。\n\nReturns:\n    ApiResponse: 统一响应，data 为能力分组数组（`plugin_key` 升序）。\n\nRaises:\n    PermissionError: 登录态缺少 `platform:manage`（30001 / 403）。",
+        "operationId": "list_plugins_api_v1_plugins_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse"
+                }
+              }
+            },
+            "description": "未认证"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse"
+                }
+              }
+            },
+            "description": "无权限"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse"
+                }
+              }
+            },
+            "description": "资源不存在"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse"
+                }
+              }
+            },
+            "description": "限流"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse"
+                }
+              }
+            },
+            "description": "服务异常"
+          }
+        },
+        "summary": "List Plugins",
+        "tags": [
+          "plugin"
+        ]
+      }
+    },
+    "/api/v1/plugins/{plugin_key}": {
+      "get": {
+        "description": "单能力插件明细（只读）。\n\nArgs:\n    request: 请求对象。\n    context: 入站身份（服务身份或登录态）。\n    plugin_key: 能力域键。\n\nReturns:\n    ApiResponse: 统一响应，data 为单能力分组。\n\nRaises:\n    PermissionError: 登录态缺少 `platform:manage`（30001 / 403）。\n    NotFoundError: 未登记能力（10002 / 404，全局处理器统一转响应）。",
+        "operationId": "get_plugin_api_v1_plugins__plugin_key__get",
+        "parameters": [
+          {
+            "description": "能力域键（如 object_storage）",
+            "in": "path",
+            "name": "plugin_key",
+            "required": true,
+            "schema": {
+              "description": "能力域键（如 object_storage）",
+              "title": "Plugin Key",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse"
+                }
+              }
+            },
+            "description": "未认证"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse"
+                }
+              }
+            },
+            "description": "无权限"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse"
+                }
+              }
+            },
+            "description": "资源不存在"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse"
+                }
+              }
+            },
+            "description": "限流"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse"
+                }
+              }
+            },
+            "description": "服务异常"
+          }
+        },
+        "summary": "Get Plugin",
+        "tags": [
+          "plugin"
+        ]
+      }
+    },
     "/healthz": {
       "get": {
         "description": "存活检查端点。\n\n显式声明 `x-error-codes: []`：探针不触达业务判定，没有产品码可声明（区别于漏声明）。\n\nArgs:\n    request: 当前请求（取服务身份）。\n\nReturns:\n    dict: 服务状态与身份，固定返回 {\"status\": \"ok\", \"service\": 名, \"version\": 版}。",

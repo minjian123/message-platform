@@ -15,6 +15,8 @@ from __future__ import annotations
 from collections.abc import Mapping
 from typing import Protocol, runtime_checkable
 
+from bms_core.core.exceptions import ParamError
+from bms_core.core.objects import BaseFrameworkObject
 from bms_core.msgclient.payload import normalize_content_type
 
 __all__ = [
@@ -24,7 +26,7 @@ __all__ = [
 ]
 
 
-class PayloadValidationError(ValueError):
+class PayloadValidationError(ParamError):
     """消息体不符合 schema（消费端捕获后转 `nack`）。
 
     `detail` 直接作为 `nack` 的 `detail` 上报，因此约定为「字段名 → 说明」的扁平字符串映射
@@ -61,7 +63,7 @@ class PayloadValidator(Protocol):
         ...
 
 
-class ValidatorRegistry:
+class ValidatorRegistry(BaseFrameworkObject):
     """按 `content_type` 索引的校验器表（进程级；同键重复注册后注册者覆盖）。"""
 
     def __init__(self) -> None:

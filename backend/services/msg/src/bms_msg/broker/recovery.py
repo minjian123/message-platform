@@ -20,7 +20,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Final, Protocol, cast
 
-from bms_core.core.objects import BaseValueObject
+from bms_core.core.exceptions import InternalError
+from bms_core.core.objects import BaseFrameworkObject, BaseValueObject
 
 from bms_msg.core.config import RECOVERY_POINT_FORMAT_VERSION, RECOVERY_POINT_TEMP_SUFFIX
 
@@ -66,7 +67,7 @@ _WRITE_FLAGS: Final = os.O_WRONLY | os.O_CREAT | os.O_TRUNC | getattr(os, "O_BIN
 """
 
 
-class UnsupportedRecoveryPointVersionError(RuntimeError):
+class UnsupportedRecoveryPointVersionError(InternalError):
     """恢复点格式版本高于实现支持（拒绝加载，不退回推导）。
 
     与「不可用」分开的原因：不可用可以退回推导（数据仍在段文件里），版本过高不能——按旧格式理解
@@ -416,7 +417,7 @@ class RecoverySummary(BaseValueObject):
         )
 
 
-class RecoveryLedger:
+class RecoveryLedger(BaseFrameworkObject):
     """进程级恢复台账（02-6 就绪检查项的只读数据源）。
 
     **为什么要台账**：`RecoveryReport` 是「单分区、最近一次」的结论且分区懒加载，

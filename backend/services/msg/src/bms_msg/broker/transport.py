@@ -21,6 +21,7 @@ from dataclasses import dataclass, replace
 from typing import Any, cast
 
 from bms_core.core.concurrent import ConcurrentStableDict, ConcurrentStableList
+from bms_core.core.objects import BaseValueObject
 from bms_core.core.roots import BaseFrameworkObject
 
 from bms_msg.core.config import (
@@ -54,7 +55,7 @@ ASGI 规范给的是 `"2"` / `"1.1"` / `"1.0"`（不是 `HTTP/2`），而客户�
 
 
 @dataclass(frozen=True)
-class ConnectionMeta:
+class ConnectionMeta(BaseValueObject):
     """一条连接的元数据（协议版本 / 承载方式 / 客户端地址）。"""
 
     http_version: str
@@ -117,7 +118,7 @@ def connection_meta(scope: Mapping[str, object]) -> ConnectionMeta:
 
 
 @dataclass(frozen=True)
-class StreamSession:
+class StreamSession(BaseValueObject):
     """一条长驻流的登记快照（`reason` 在 `open` 时为空，`close` 时填关闭原因）。"""
 
     stream_id: str
@@ -279,7 +280,7 @@ class StreamRegistry(BaseFrameworkObject):
 
 
 @dataclass(frozen=True)
-class StreamTuning:
+class StreamTuning(BaseValueObject):
     """长驻流参数（值对象；用例经依赖覆盖注入毫秒级参数）。"""
 
     poll_interval_ms: int

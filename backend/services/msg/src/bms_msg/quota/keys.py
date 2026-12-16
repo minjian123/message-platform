@@ -13,6 +13,7 @@ import os
 from dataclasses import dataclass
 
 from bms_core.core.concurrent import ConcurrentStableFrozenList
+from bms_core.core.objects import BaseValueObject
 
 from bms_msg.core.config import (
     QUOTA_DEFAULT_CONNECTION_COUNT,
@@ -46,7 +47,7 @@ SCOPE_NAMESPACE = "namespace"
 
 
 @dataclass(frozen=True)
-class QuotaDefinition:
+class QuotaDefinition(BaseValueObject):
     """一个配额维度的静态定义。"""
 
     key: str

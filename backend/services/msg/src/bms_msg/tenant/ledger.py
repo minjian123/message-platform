@@ -20,6 +20,7 @@ from typing import Protocol, cast
 
 from bms_core.core.concurrent import ConcurrentStableDict, ConcurrentStableList
 from bms_core.core.exceptions import ConfigError
+from bms_core.core.objects import BaseFrameworkObject, BaseValueObject
 from bms_core.db.session import DbSession
 
 from bms_msg.broker.file_store import data_root
@@ -49,7 +50,7 @@ SessionScope = Callable[[], AbstractAsyncContextManager[DbSession]]
 
 
 @dataclass(frozen=True)
-class TenantDeletedState:
+class TenantDeletedState(BaseValueObject):
     """`deleted` 行对外快照（避免会话关闭后读 ORM 属性）。"""
 
     applied_version: int
@@ -138,7 +139,7 @@ class TenantLifecycleLedger(Protocol):
         ...
 
 
-class DbTenantLifecycleLedger:
+class DbTenantLifecycleLedger(BaseFrameworkObject):
     """DB 账本：每次方法开一个平台库短会话（后台消费无请求上下文）。"""
 
     def __init__(self, *, session_scope: SessionScope) -> None:
@@ -335,7 +336,7 @@ class DbTenantLifecycleLedger:
             return await TenantLifecycleRepository(session).count_topics(tenant_id=tenant_id)
 
 
-class FileTenantLifecycleLedger:
+class FileTenantLifecycleLedger(BaseFrameworkObject):
     """05-1 文件账本（仅兼容读 / 测试替身；不支持删除排期与清扫）。"""
 
     def __init__(self, *, root: Path | None = None) -> None:

@@ -9,6 +9,8 @@ from __future__ import annotations
 from collections.abc import Callable
 from datetime import UTC, date, datetime
 
+from bms_core.core.objects import BaseFrameworkObject
+
 __all__ = ["DeliveryCounter", "default_delivery_counter", "reset_default_delivery_counter"]
 
 
@@ -21,7 +23,7 @@ def _utc_today() -> date:
     return datetime.now(UTC).date()
 
 
-class DeliveryCounter:
+class DeliveryCounter(BaseFrameworkObject):
     """今日投递计数器（UTC 日切；增量 + 读取）。"""
 
     def __init__(self, *, today: Callable[[], date] | None = None) -> None:

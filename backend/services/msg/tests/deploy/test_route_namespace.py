@@ -32,6 +32,9 @@ _SOURCE = _REPO / "backend" / "services" / "msg" / "src"
 INTERNAL_PREFIX = "/api/v1/msg"
 """服务内统一接口前缀。"""
 
+PLATFORM_SHARED_PATHS = ("/api/v1/plugins", "/api/v1/plugins/{plugin_key}")
+"""平台共享只读路由（`bms_core/api/plugins.py`；所有服务自动挂载，不属本服务业务路径）。"""
+
 EXTERNAL_PREFIX = "/api/msg/v1/msg"
 """对外命名空间（网关按产品级路由派生）。"""
 
@@ -53,7 +56,7 @@ def _contract_paths() -> ConcurrentStableList[str]:
 
 
 def _business(paths: ConcurrentStableList[str]) -> ConcurrentStableList[str]:
-    """筛出业务路径（以 `/api/` 开头）。
+    """筛出本服务业务路径（以 `/api/` 开头，排除平台共享只读路由）。
 
     Args:
         paths: 全部路径。
@@ -61,7 +64,9 @@ def _business(paths: ConcurrentStableList[str]) -> ConcurrentStableList[str]:
     Returns:
         ConcurrentStableList[str]: 业务路径。
     """
-    return ConcurrentStableList(path for path in paths if path.startswith("/api/"))
+    return ConcurrentStableList(
+        path for path in paths if path.startswith("/api/") and path not in PLATFORM_SHARED_PATHS
+    )
 
 
 def test_contract_paths_live_under_internal_prefix() -> None:
@@ -70,6 +75,8 @@ def test_contract_paths_live_under_internal_prefix() -> None:
     business = _business(paths)
 
     assert business, "契约快照须含业务路径"
+    shared = ConcurrentStableList(path for path in paths if path in PLATFORM_SHARED_PATHS)
+    assert sorted(shared.to_list()) == sorted(PLATFORM_SHARED_PATHS)
     misrouted = ConcurrentStableList(path for path in business if not path.startswith(f"{INTERNAL_PREFIX}/"))
     assert misrouted.to_list() == []
 
@@ -96,6 +103,8 @@ def test_assembled_app_mounts_every_route_under_internal_prefix() -> None:
 
     business = _business(paths)
     assert business, "装配后的应用须有业务路由"
+    shared = ConcurrentStableList(path for path in paths if path in PLATFORM_SHARED_PATHS)
+    assert sorted(shared.to_list()) == sorted(PLATFORM_SHARED_PATHS)
     assert [path for path in business if not path.startswith(f"{INTERNAL_PREFIX}/")] == []
 
 

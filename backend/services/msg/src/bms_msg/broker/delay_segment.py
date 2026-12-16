@@ -23,7 +23,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import IO
 
-from bms_core.core.objects import BaseValueObject
+from bms_core.core.objects import BaseFrameworkObject, BaseValueObject
 
 from bms_msg.broker.record import (
     CorruptedRecordError,
@@ -119,7 +119,7 @@ def list_delay_segment_seqs(directory: Path) -> list[int]:
     return sorted(seqs)
 
 
-class DelaySegment:
+class DelaySegment(BaseFrameworkObject):
     """一个 `.delay` 段（只追加、可顺序扫描、可截断、可整段隔离）。"""
 
     def __init__(

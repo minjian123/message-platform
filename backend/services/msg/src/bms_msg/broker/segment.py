@@ -23,7 +23,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import IO
 
-from bms_core.core.objects import BaseValueObject
+from bms_core.core.objects import BaseFrameworkObject, BaseValueObject
 
 from bms_msg.broker.record import (
     CorruptedRecordError,
@@ -128,7 +128,7 @@ def list_segment_bases(directory: Path) -> list[int]:
     return sorted(bases)
 
 
-class SegmentFile:
+class SegmentFile(BaseFrameworkObject):
     """一个段（三个文件）：只追加、可顺序扫描、可按 offset 定位、可整段删除。"""
 
     def __init__(

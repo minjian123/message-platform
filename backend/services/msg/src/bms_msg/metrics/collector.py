@@ -12,6 +12,7 @@ from __future__ import annotations
 from typing import Any, Protocol, cast
 
 from bms_core.core.concurrent import ConcurrentStableDict, ConcurrentStableList
+from bms_core.core.objects import BaseFrameworkObject
 from prometheus_client.metrics_core import (
     CounterMetricFamily,
     GaugeMetricFamily,
@@ -46,7 +47,7 @@ class SnapshotSource(Protocol):
         ...
 
 
-class MsgMetricsCollector:
+class MsgMetricsCollector(BaseFrameworkObject):
     """msg 指标收集器（注册进基座注册表；`/metrics` 拉取时调用）。"""
 
     def __init__(

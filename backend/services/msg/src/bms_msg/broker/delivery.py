@@ -28,7 +28,7 @@ from datetime import UTC, datetime, timedelta
 
 from bms_core.core.concurrent import ConcurrentStableDict, ConcurrentStableList, ConcurrentStableSet
 from bms_core.core.exceptions import ParamError
-from bms_core.core.objects import BaseValueObject
+from bms_core.core.objects import BaseFrameworkObject, BaseValueObject
 from bms_core.msgclient.frame import MAX_FRAME_PAYLOAD_BYTES
 from bms_core.msgclient.payload import normalize_compression, normalize_content_type
 
@@ -110,7 +110,7 @@ class Delivery(BaseValueObject):
     """投递次数（首次 1，重投递增；消费端据此识别重复消息）。"""
 
 
-class DeliveryState:
+class DeliveryState(BaseFrameworkObject):
     """进程级投递状态：在途投递 + 字节账 + 乱序已确认 offset + 状态临界区锁。"""
 
     def __init__(self) -> None:
@@ -275,7 +275,7 @@ class DeliveryState:
         return len(keys)
 
 
-class DeliveryService:
+class DeliveryService(BaseFrameworkObject):
     """投递服务（请求级）：发布 / 拉取 / 确认，语义见模块文档与详细设计 §6。"""
 
     def __init__(

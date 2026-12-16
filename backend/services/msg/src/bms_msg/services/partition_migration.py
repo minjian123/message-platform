@@ -192,7 +192,7 @@ class MigrationStatusRow(BaseValueObject):
     caught_up: bool = False
 
 
-class MigrationStepError(RuntimeError):
+class MigrationStepError(InternalError):
     """迁移步骤失败（原因 + 明细；写台账 `error`）。"""
 
     def __init__(self, reason: str, detail: str = "") -> None:

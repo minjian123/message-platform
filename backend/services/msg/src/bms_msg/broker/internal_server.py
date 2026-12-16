@@ -16,7 +16,9 @@ from typing import cast
 
 from bms_core.core.capability import BaseAsyncResource
 from bms_core.core.concurrent import ConcurrentStableFrozenList
+from bms_core.core.exceptions import InternalError
 from bms_core.core.logging import get_logger
+from bms_core.core.objects import BaseFrameworkObject
 from fastapi import FastAPI
 from hypercorn.asyncio import serve  # pyright: ignore[reportUnknownVariableType]
 from hypercorn.config import Config
@@ -38,7 +40,7 @@ _WILDCARD_HOSTS: ConcurrentStableFrozenList[str] = ConcurrentStableFrozenList(("
 """通配监听地址（就绪探测改连回环）。"""
 
 
-class InternalServerError(RuntimeError):
+class InternalServerError(InternalError):
     """内部服务启动 / 绑定失败（服务拒启，不静默退回单实例）。"""
 
     def __init__(self, reason: str, detail: str = "") -> None:
@@ -53,7 +55,7 @@ class InternalServerError(RuntimeError):
         self.detail = detail or reason
 
 
-class InternalReplicationServer:
+class InternalReplicationServer(BaseFrameworkObject):
     """8001 内部复制服务（启动 / 关闭 / 存活）。"""
 
     def __init__(

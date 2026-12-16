@@ -10,6 +10,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from bms_core.core.concurrent import ConcurrentStableDict, ConcurrentStableFrozenList
+from bms_core.core.objects import BaseFrameworkObject, BaseValueObject
 
 from bms_msg.acl.keys import TOPIC_ACL_CACHE_MAX_ENTRIES
 from bms_msg.models.topic_acl import MsgTopicAcl
@@ -18,7 +19,7 @@ __all__ = ["AclRule", "AclSnapshot", "TopicAclCache"]
 
 
 @dataclass(frozen=True)
-class AclRule:
+class AclRule(BaseValueObject):
     """一条启用规则的不可变快照（判定只读这些字段）。"""
 
     topic: str
@@ -56,7 +57,7 @@ class AclRule:
 
 
 @dataclass(frozen=True)
-class AclSnapshot:
+class AclSnapshot(BaseValueObject):
     """一个 `(tenant_id, namespace)` 的启用规则快照。"""
 
     version: int
@@ -66,7 +67,7 @@ class AclSnapshot:
     """启用规则（不可变；空表示无规则 = 默认允许）。"""
 
 
-class TopicAclCache:
+class TopicAclCache(BaseFrameworkObject):
     """进程级 ACL 规则快照缓存（版本戳比对；不做 TTL）。"""
 
     def __init__(self, *, max_entries: int = TOPIC_ACL_CACHE_MAX_ENTRIES) -> None:

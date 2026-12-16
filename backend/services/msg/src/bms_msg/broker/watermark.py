@@ -30,6 +30,7 @@ from pathlib import Path
 from typing import Any, Protocol, runtime_checkable
 
 from bms_core.core.concurrent import ConcurrentStableDict
+from bms_core.core.exceptions import ServiceUnavailableError
 from bms_core.core.logging import get_logger
 from bms_core.core.objects import BaseValueObject
 from bms_core.core.roots import BaseFrameworkObject
@@ -76,7 +77,7 @@ DiskUsage = Callable[[Path], tuple[int, int, int]]
 """容量读取函数签名（缺省 `shutil.disk_usage`；用例注入固定值以确定性控制水位）。"""
 
 
-class StorageUnavailableError(RuntimeError):
+class StorageUnavailableError(ServiceUnavailableError):
     """数据卷不可用（采样失败 / 容量未知）。
 
     只承担两个角色：采样失败时作为「错误类名」写进 `StorageReading.error`，
@@ -144,7 +145,7 @@ class StorageGate(Protocol):
         """判定当前是否允许写入（不满足即抛 `350022`）。"""
 
 
-class StorageWatermark:
+class StorageWatermark(BaseFrameworkObject):
     """卷级水位：采样 + 缓存 + 滞回 + 闸门（进程级单例，装配时落 `app.state`）。
 
     线程 / 协程安全：所有操作都是**同步无 await** 的纯内存计算 + 一次 `statvfs`，

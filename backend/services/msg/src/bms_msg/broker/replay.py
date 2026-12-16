@@ -31,7 +31,7 @@ from bms_core.audit.events import build_operation_event
 from bms_core.core.concurrent import ConcurrentStableDict, ConcurrentStableList
 from bms_core.core.exceptions import ParamError
 from bms_core.core.logging import get_logger
-from bms_core.core.objects import BaseDataContract, BaseValueObject
+from bms_core.core.objects import BaseDataContract, BaseFrameworkObject, BaseValueObject
 from bms_core.db.session import DbSession
 from bms_core.db.unit_of_work import UnitOfWork
 from bms_core.events.base import EventEnvelope
@@ -220,7 +220,7 @@ class ReplayDetailView(BaseValueObject):
     """影响基线是否因组数上限被截断。"""
 
 
-class ReplayService:
+class ReplayService(BaseFrameworkObject):
     """重放任务服务（请求级：平台库会话 + 进程级消息存储）。
 
     判定顺序（详细设计 §8.1）：命名空间（`350010`）→ 主题（`350001`）→ 分区号（`350009`）
@@ -631,7 +631,7 @@ class _RunState(BaseDataContract):
     """失败原因（非空即本轮中止并把任务置 `failed`）。"""
 
 
-class ReplayRunner:
+class ReplayRunner(BaseFrameworkObject):
     """重放执行器（进程级单例）：按限速推进任务、批边界响应暂停 / 取消、终态写审计。
 
     生命周期（详细设计 §6.4）：**惰性启动**——首个建任务请求触发 `ensure_started()`；`stop()` 幂等；
@@ -945,7 +945,7 @@ class ReplayRunner:
                 _LOGGER.exception("replay_tick_failed")
 
 
-class ReplayAuditor:
+class ReplayAuditor(BaseFrameworkObject):
     """重放审计记录器（两条：建任务 / 终态；记录级强审计，写入失败即上抛）。"""
 
     def __init__(self, *, sink: AuditSink) -> None:

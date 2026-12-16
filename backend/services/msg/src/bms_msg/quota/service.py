@@ -13,6 +13,7 @@ from dataclasses import dataclass
 
 from bms_core.core.concurrent import ConcurrentStableFrozenList, ConcurrentStableList, ConcurrentStableSet
 from bms_core.core.logging import get_logger
+from bms_core.core.objects import BaseFrameworkObject, BaseValueObject
 from bms_core.db.unit_of_work import UnitOfWork
 from sqlalchemy.exc import IntegrityError
 
@@ -53,7 +54,7 @@ STATE_UNAVAILABLE = "unavailable"
 
 
 @dataclass(frozen=True)
-class QuotaUpdate:
+class QuotaUpdate(BaseValueObject):
     """一条管理面调整请求（已过契约层的形态校验）。"""
 
     quota_key: str
@@ -70,7 +71,7 @@ class QuotaUpdate:
 
 
 @dataclass(frozen=True)
-class _NormalizedUpdate:
+class _NormalizedUpdate(BaseValueObject):
     """归一后的调整项（软限已校验）。"""
 
     item: QuotaUpdate
@@ -78,7 +79,7 @@ class _NormalizedUpdate:
 
 
 @dataclass(frozen=True)
-class QuotaAssessment:
+class QuotaAssessment(BaseValueObject):
     """一维配额的判定视图（管理面 / 投影 / 执行点共用）。"""
 
     limit: QuotaLimit
@@ -129,7 +130,7 @@ def judge(*, usage: int | None, limit: QuotaLimit) -> str:
     return STATE_OK
 
 
-class QuotaService:
+class QuotaService(BaseFrameworkObject):
     """配额服务（请求级仓储 + 进程级缓存 / 用量）。"""
 
     def __init__(

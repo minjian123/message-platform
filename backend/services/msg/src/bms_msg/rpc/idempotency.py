@@ -17,6 +17,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
+from bms_core.core.objects import BaseDataContract, BaseFrameworkObject, BaseValueObject
+
 from bms_msg.core.config import RPC_IDEMPOTENCY_TTL_MS
 
 if TYPE_CHECKING:  # pragma: no cover - 仅类型检查期
@@ -44,14 +46,14 @@ def scoped_idempotency_key(*, tenant: str, service: str, method: str, key: str) 
 
 
 @dataclass
-class _Record:
+class _Record(BaseDataContract):
     """一条去重记录（`reply=None` 表示首次仍在执行）。"""
 
     reply: RpcReply | None
     expires_at_ms: int
 
 
-class InProcessIdempotencyStore:
+class InProcessIdempotencyStore(BaseFrameworkObject):
     """进程内去重存储：`begin` 占位 / `load` 取首次结果 / `save` 写结果 / `release` 释放。
 
     `Clock` 经构造注入（与重试 / 熔断同一端口），用例用 fake clock 精确驱动 TTL 过期，
@@ -142,7 +144,7 @@ class InProcessIdempotencyStore:
 
 
 @dataclass(frozen=True)
-class IdempotencyContext:
+class IdempotencyContext(BaseValueObject):
     """一次调用的幂等上下文（闸门构造 → `invoke_rpc` 消费）。"""
 
     store: InProcessIdempotencyStore

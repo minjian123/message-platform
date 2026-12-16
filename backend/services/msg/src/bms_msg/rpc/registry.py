@@ -4,7 +4,7 @@
 全部如此）。模块级注册表会在多 app 实例（monorepo 测试、同进程双服务）之间串扰，用例不得不显式
 `reset()`；实例化后每个应用各持一份，用例各造一份，互不影响。
 
-**重复即拒启**：同一 `(service, method)` 二次登记抛 `RpcRegistrationError`（`ValueError` 子类）。
+**重复即拒启**：同一 `(service, method)` 二次登记抛 `RpcRegistrationError`（`ConfigError` 子类）。
 装配期调用，异常直接让服务拒启——这正是「启动期静态注册 + 重复即拒启」要的效果；换成运行期
 后写覆盖先写，就变成「谁最后加载谁生效」的隐式行为，最难排障。
 
@@ -24,6 +24,7 @@ from dataclasses import dataclass
 from typing import Protocol
 
 from bms_core.core.concurrent import ConcurrentStableDict, ConcurrentStableList
+from bms_core.core.exceptions import ConfigError
 from bms_core.core.roots import BaseFrameworkObject, BaseValueObject
 from bms_core.msgclient.values import RpcCall, RpcReply
 
@@ -106,11 +107,12 @@ class RpcStreamHandler(Protocol):
         ...
 
 
-class RpcRegistrationError(ValueError):
+class RpcRegistrationError(ConfigError):
     """装配期登记冲突（重复登记 / 同一方法两种形态）：拒启，不是业务错误。
 
-    用 `ValueError` 而不是 `BizError`：这个异常永远不该到达调用方——它在 `configure_service()`
-    里抛出，此时还没有任何请求。给它一个产品码反而会让人以为「运行期可以捕获后继续」。
+    继承 `ConfigError`（平台配置段基、`http_status=500`）而不分配产品码：这个异常永远不该
+    到达调用方——它在 `configure_service()` 里抛出，此时还没有任何请求。给它一个产品码反而会
+    让人以为「运行期可以捕获后继续」。
     """
 
 

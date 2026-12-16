@@ -31,7 +31,7 @@ from bms_core.core.concurrent import (
     ConcurrentStableFrozenList,
     ConcurrentStableFrozenSet,
 )
-from bms_core.core.exceptions import BizError, ParamError
+from bms_core.core.exceptions import BizError, InternalError, ParamError
 from bms_core.core.logging import get_logger
 from bms_core.db.unit_of_work import UnitOfWork
 from bms_core.error_mapper.base import apply_error_mapper
@@ -140,7 +140,7 @@ _FRAME_MISMATCH_HINT = "帧类型与请求路径不匹配"
 """类型不匹配的提示（客户端最常见错误：把 consume 发到 /msg/publish）。"""
 
 
-class FrameHandled(Exception):
+class FrameHandled(InternalError):
     """帧请求已被闸门处理完毕（携带待返回的响应；由注册的异常处理器直出）。
 
     用异常短路是因为 FastAPI 的依赖无法「返回响应」——它只能在进入端点前抛异常；

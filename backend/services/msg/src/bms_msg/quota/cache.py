@@ -17,6 +17,7 @@ from bms_core.core.concurrent import (
     ConcurrentStableList,
     ConcurrentStableSet,
 )
+from bms_core.core.objects import BaseFrameworkObject, BaseValueObject
 
 from bms_msg.core.config import (
     QUOTA_CACHE_TTL_MS,
@@ -29,7 +30,7 @@ __all__ = ["QuotaCache", "QuotaLimit"]
 
 
 @dataclass(frozen=True)
-class QuotaLimit:
+class QuotaLimit(BaseValueObject):
     """一维配额的生效限额（合并缺省 / 覆盖后的结果）。"""
 
     key: str
@@ -107,7 +108,7 @@ def _from_row(row: MsgQuota) -> QuotaLimit:
 
 
 @dataclass(frozen=True)
-class _CacheEntry:
+class _CacheEntry(BaseValueObject):
     """租户快照缓存条目。"""
 
     loaded_at: float
@@ -138,7 +139,7 @@ def _default_of(definition: QuotaDefinition) -> QuotaLimit:
     )
 
 
-class QuotaCache:
+class QuotaCache(BaseFrameworkObject):
     """进程级配额快照缓存（按租户；TTL + 显式失效）。"""
 
     def __init__(self, *, ttl_ms: int = QUOTA_CACHE_TTL_MS) -> None:

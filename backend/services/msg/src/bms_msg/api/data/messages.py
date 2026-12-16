@@ -32,6 +32,7 @@ from bms_core.api.base import BaseRouter
 from bms_core.core.concurrent import ConcurrentStableDict, ConcurrentStableList
 from bms_core.core.exceptions import BizError
 from bms_core.core.logging import get_logger
+from bms_core.core.objects import BaseValueObject
 from bms_core.db.session import DbSession, get_platform_uow
 from bms_core.db.unit_of_work import UnitOfWork
 from bms_core.msgclient.frame import FrameType
@@ -1060,7 +1061,7 @@ async def nack(
 
 
 @dataclass(frozen=True)
-class DataPlaneRoute:
+class DataPlaneRoute(BaseValueObject):
     """一个数据面端点的挂载规格（两条聚合路由共用，防语义与错误码漂移）。"""
 
     path: str

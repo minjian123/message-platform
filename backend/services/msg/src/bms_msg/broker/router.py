@@ -16,6 +16,7 @@
 import time
 
 from bms_core.core.logging import get_logger
+from bms_core.core.objects import BaseFrameworkObject
 
 from bms_msg.broker.file_store import PartitionDirectory
 from bms_msg.broker.topic_cache import TopicCache, TopicSnapshot
@@ -29,7 +30,7 @@ __all__ = ["TopicRouter"]
 _LOGGER = get_logger("bms_msg.topic")
 
 
-class TopicRouter:
+class TopicRouter(BaseFrameworkObject):
     """主题解析与分区选择（请求级；绑定平台库主题仓储，可选挂进程内快照缓存）。"""
 
     def __init__(

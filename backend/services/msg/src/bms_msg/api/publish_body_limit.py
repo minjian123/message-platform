@@ -12,6 +12,7 @@ from __future__ import annotations
 
 from bms_core.api.errors import build_error_response
 from bms_core.api.middleware import BaseMiddleware
+from bms_core.core.exceptions import InternalError
 from starlette.datastructures import Headers
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
@@ -27,8 +28,8 @@ _JSON_TYPE = "application/json"
 """只对 JSON 发布早闸；帧请求走自己的长度判据。"""
 
 
-class _BodyTooLarge(Exception):
-    """接收通道累计字节超限（中间件内部信号，不进入业务异常体系）。"""
+class _BodyTooLarge(InternalError):
+    """接收通道累计字节超限（中间件内部信号；挂平台通用异常基仅为满足基类护栏，仍由中间件收敛为 413）。"""
 
 
 class PublishBodyLimitMiddleware(BaseMiddleware):

@@ -36,6 +36,7 @@ from bms_core.core.concurrent import (
     ConcurrentStableList,
     ConcurrentStableSet,
 )
+from bms_core.core.exceptions import InternalError
 from bms_core.core.logging import get_logger
 from bms_core.core.objects import BaseFrameworkObject, BaseValueObject
 from bms_core.msgclient.payload import COMPRESSION_NONE, DEFAULT_CONTENT_TYPE
@@ -188,7 +189,7 @@ class ReplicaRole(StrEnum):
     """follower：只从 leader 拉取，不承担写入与 ISR 扫描。"""
 
 
-class ReplicationError(RuntimeError):
+class ReplicationError(InternalError):
     """复制内部错误基类（不是客户端契约码：由传输层 / 装配层处置）。"""
 
 
@@ -855,7 +856,7 @@ class ReplicaDirectoryBinder(BaseFrameworkObject, ABC):
         """登记主题目录身份（幂等；返回值语义由实现决定）。"""
 
 
-class PartitionReplication:
+class PartitionReplication(BaseFrameworkObject):
     """单个分区的复制运行态（leader / follower 共用同一结构）。"""
 
     def __init__(

@@ -20,6 +20,7 @@ from datetime import UTC, datetime, timedelta
 from typing import Any, Final, cast
 
 import msgpack
+from bms_core.core.exceptions import InternalError
 from bms_core.core.objects import BaseValueObject
 
 from bms_msg.core.config import (
@@ -129,7 +130,7 @@ def decode_header_blob(blob: bytes) -> RecordHeader:
     return _unpack_header(blob)
 
 
-class UnsupportedRecordVersionError(RuntimeError):
+class UnsupportedRecordVersionError(InternalError):
     """记录格式版本高于实现支持（拒绝加载，不做「猜着读」）。
 
     与 `CorruptedRecordError` 分开的原因：损坏可以截断（尾部），版本不支持不能截断——
@@ -137,7 +138,7 @@ class UnsupportedRecordVersionError(RuntimeError):
     """
 
 
-class CorruptedRecordError(RuntimeError):
+class CorruptedRecordError(InternalError):
     """记录损坏（长度非法 / CRC 不符 / 头无法解析）。
 
     程序性错误：读取期不静默跳过（跳过等于丢消息且无痕迹），由 02-2 的启动恢复消除。

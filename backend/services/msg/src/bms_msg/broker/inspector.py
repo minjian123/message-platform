@@ -15,7 +15,7 @@ from dataclasses import dataclass
 
 from bms_core.core.concurrent import ConcurrentStableList
 from bms_core.core.exceptions import ParamError
-from bms_core.core.objects import BaseValueObject
+from bms_core.core.objects import BaseFrameworkObject, BaseValueObject
 
 from bms_msg.broker.group import ConsumerGroup, GroupStore
 from bms_msg.broker.log import MessageStore
@@ -81,7 +81,7 @@ class GroupDetailView(BaseValueObject):
     """各分区位点与积压（按分区号升序）。"""
 
 
-class GroupInspector:
+class GroupInspector(BaseFrameworkObject):
     """组只读投影（请求级：平台库主题仓储 + 进程级组存储 / 消息存储 / 位点存储）。"""
 
     def __init__(

@@ -194,7 +194,7 @@ class RateVerdict(BaseValueObject):
     """触发的级别：`tenant` / `topic`（放行时为空串）。"""
 
 
-class TokenBucket:
+class TokenBucket(BaseFrameworkObject):
     """令牌桶（惰性补充：每次访问按 `monotonic` 补，空闲桶不占后台任务）。"""
 
     def __init__(self, *, rate_per_second: int, burst_seconds: int) -> None:

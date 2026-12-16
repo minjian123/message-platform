@@ -23,7 +23,7 @@ from dataclasses import dataclass, replace
 from datetime import UTC, datetime, timedelta
 
 from bms_core.core.concurrent import ConcurrentStableList
-from bms_core.core.objects import BaseValueObject
+from bms_core.core.objects import BaseFrameworkObject, BaseValueObject
 
 from bms_msg.broker.delivery import DeliveryState
 from bms_msg.broker.group import (
@@ -66,7 +66,7 @@ class MemberState(BaseValueObject):
     """本次操作的成员（`join` / `heartbeat` 返回时必在组内）。"""
 
 
-class GroupCoordinator:
+class GroupCoordinator(BaseFrameworkObject):
     """消费组协议编排（请求级：平台库主题解析 + 进程级组存储与投递状态）。"""
 
     def __init__(

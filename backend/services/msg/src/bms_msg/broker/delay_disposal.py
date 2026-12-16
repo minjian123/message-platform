@@ -15,6 +15,7 @@ from __future__ import annotations
 from bms_core.core.concurrent import ConcurrentStableDict
 from bms_core.core.exceptions import ParamError
 from bms_core.core.logging import get_logger
+from bms_core.core.objects import BaseFrameworkObject
 from bms_core.db.sync import DbSession
 
 from bms_msg.audit.trail import DELAY_DISCARD_ACTION, AuditEmitter, emit_record_operation
@@ -30,7 +31,7 @@ DELAY_DISCARD_PATH = "/api/v1/msg/admin/delayed/{log_id}/discard"
 """延迟处置审计路径（规划路径；06-2 端点落地后保持不变）。"""
 
 
-class DelayDisposalService:
+class DelayDisposalService(BaseFrameworkObject):
     """延迟记录人工处置（丢弃）服务：移除 + 强审计 + 失败恢复。"""
 
     def __init__(self, *, store: DelayStore, wheel: DelayWheel, sink: AuditEmitter) -> None:

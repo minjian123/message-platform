@@ -28,7 +28,7 @@ from bms_core.core.concurrent import (
     ConcurrentStableSet,
 )
 from bms_core.core.logging import get_logger
-from bms_core.core.objects import BaseValueObject
+from bms_core.core.objects import BaseDataContract, BaseFrameworkObject, BaseValueObject
 from bms_core.db.session import DbSession
 
 from bms_msg.acl.cache import TopicAclCache
@@ -66,7 +66,7 @@ _LOGGER = get_logger("bms_msg.tenant_purge")
 
 
 @dataclass
-class TenantPurgeMetrics:
+class TenantPurgeMetrics(BaseDataContract):
     """清扫进程内计数（外部指标出口归 06-3）。"""
 
     scanned: int = 0
@@ -318,7 +318,7 @@ class TenantPurgeResult(BaseValueObject):
         )
 
 
-class TenantPurgeService:
+class TenantPurgeService(BaseFrameworkObject):
     """到期清扫服务：计划、执行与周期驱动。"""
 
     def __init__(

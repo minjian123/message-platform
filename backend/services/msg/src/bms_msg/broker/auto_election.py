@@ -209,7 +209,7 @@ class AutoElectionConfig(BaseValueObject):
             )
 
 
-class AutoElectionTracker:
+class AutoElectionTracker(BaseFrameworkObject):
     """单个分区的自动选举跟踪态（进程内；不跨节点共享、不落盘）。"""
 
     def __init__(self) -> None:

@@ -563,7 +563,7 @@ class InMemoryDelayStore(DelayStore):
         return len(keys)
 
 
-class DelayService:
+class DelayService(BaseFrameworkObject):
     """延迟发布服务（请求级：主题仓储 + 进程级延迟区 / 时间轮）。
 
     判定顺序（01-5 详细设计 §8.3，02-6 / 02-7 各插一步）：命名空间（`350010`）→ 主题（`350001`）→
@@ -655,7 +655,7 @@ class DelayService:
         )
 
 
-class DelayInspector:
+class DelayInspector(BaseFrameworkObject):
     """延迟区只读投影（请求级：主题仓储 + 进程级延迟区）。
 
     **只读**：不改期、不取消、不触发转投（`ensure_started` 只由发布路径调用）。

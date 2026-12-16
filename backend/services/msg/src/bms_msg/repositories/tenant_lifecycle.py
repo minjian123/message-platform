@@ -16,6 +16,7 @@ from datetime import datetime
 from bms_core.core.concurrent import ConcurrentStableList
 from bms_core.core.objects import BaseValueObject
 from bms_core.db.session import DbSession
+from bms_core.repositories.base_db_repository import BaseDbRepository
 from sqlalchemy import delete, func, select, update
 
 from bms_msg.models.partition import MsgPartition
@@ -82,8 +83,12 @@ class TenantReplayRef(BaseValueObject):
     """任务状态。"""
 
 
-class TenantLifecycleRepository:
+class TenantLifecycleRepository(BaseDbRepository[MsgTenantLifecycle]):
     """生命周期账本与删除清理的数据库访问（显式 `tenant_id`，不依赖请求上下文）。"""
+
+    model = MsgTenantLifecycle
+    tenant_scoped = False
+    soft_delete_enabled = False
 
     def __init__(self, session: DbSession) -> None:
         """初始化。

@@ -30,6 +30,7 @@ from typing import Protocol
 
 from bms_core.core.concurrent import ConcurrentStableDict, ConcurrentStableList
 from bms_core.core.logging import get_logger
+from bms_core.core.objects import BaseFrameworkObject
 
 from bms_msg.broker.delay import DelayRecord, DelayStore, with_attempt
 from bms_msg.broker.log import MessageStore
@@ -100,7 +101,7 @@ def _due_at(record: DelayRecord) -> datetime:
     return record.next_attempt_at or record.deliver_at
 
 
-class DelayWheel:
+class DelayWheel(BaseFrameworkObject):
     """分层分桶时间轮（纯内存索引：装填 O(1)，推进按秒位取桶）。
 
     只存记录引用、不缓存 payload；`place` 是唯一装填入口（发布 / 重试 / B 段重建共用），
@@ -278,7 +279,7 @@ class TenantAvailability(Protocol):
         ...
 
 
-class DelayScheduler:
+class DelayScheduler(BaseFrameworkObject):
     """到期推进器（进程级单例）：取候选 → 转投 `append` → **显式刷盘** → 成功才清延迟记录。
 
     **偏序**（详细设计 §6.1 / 02-7 §8.1）：先写日志、**等它落盘**、后清记录。反向会把崩溃变成丢消息；

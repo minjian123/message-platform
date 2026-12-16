@@ -20,6 +20,7 @@ from collections.abc import Callable
 from pathlib import Path
 
 from bms_core.core.config import Settings
+from bms_core.core.exceptions import InternalError, ServiceUnavailableError
 from bms_core.core.factory import BasePluginFactory
 from bms_core.core.plugin import register_plugin
 from bms_core.health.base import BaseHealthCheck, BaseHealthCheckRegistry, HealthCheckResult
@@ -55,18 +56,18 @@ _WRITE_FLAGS = os.O_WRONLY | os.O_CREAT | os.O_TRUNC | getattr(os, "O_BINARY", 0
 """写探测的打开标志：**带 `O_BINARY`**（Windows 默认文本模式会把换行改写，`\\n` 变 `\\r\\n`）。"""
 
 
-class StorageProbeError(OSError):
+class StorageProbeError(ServiceUnavailableError):
     """数据目录不可写（建目录 / 写探测 / 删除探测文件失败）。
 
-    继承 `OSError`：调用方按 `OSError` 捕获时能一并接住，语义上仍是「IO 层写不进去」。
+    继承 `ServiceUnavailableError`（`10007` / 503）：内部信号仍由健康检查聚合按类名上报。
     """
 
 
-class MsgRecoveryDegradedError(RuntimeError):
+class MsgRecoveryDegradedError(InternalError):
     """恢复期发生过截断或段损坏（数据有损；非必需项，不摘实例）。"""
 
 
-class InternalReplicationUnavailableError(RuntimeError):
+class InternalReplicationUnavailableError(ServiceUnavailableError):
     """内部复制服务未就绪（多实例必需项：缺了就是无复制，必须摘流）。"""
 
 

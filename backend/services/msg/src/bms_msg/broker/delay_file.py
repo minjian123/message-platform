@@ -32,7 +32,7 @@ from typing import Final, Protocol
 
 from bms_core.core.concurrent import ConcurrentStableDict, ConcurrentStableList
 from bms_core.core.logging import get_logger
-from bms_core.core.objects import BaseValueObject
+from bms_core.core.objects import BaseDataContract, BaseFrameworkObject, BaseValueObject
 
 from bms_msg.broker.delay import (
     DelayMetrics,
@@ -168,7 +168,7 @@ class _DelayEntry(BaseValueObject):
     """上次落盘时刻（单调毫秒，节流判据）。"""
 
 
-class _PartitionDelayLog:
+class _PartitionDelayLog(BaseFrameworkObject):
     """单个分区的延迟段列表 + 活动段 + 写锁 + 每段有效条目数。"""
 
     def __init__(
@@ -987,7 +987,7 @@ class _PartitionRecovery(BaseValueObject):
 
 
 @dataclass
-class _RebuildCounters:
+class _RebuildCounters(BaseDataContract):
     """重建过程的计数器（避免一串可变局部变量）。"""
 
     segments: int = 0

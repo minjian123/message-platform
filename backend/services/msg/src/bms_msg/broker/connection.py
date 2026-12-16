@@ -26,6 +26,7 @@ from dataclasses import dataclass, replace
 from bms_core.core.concurrent import ConcurrentStableDict, ConcurrentStableList
 from bms_core.core.config import Settings
 from bms_core.core.logging import get_logger
+from bms_core.core.objects import BaseValueObject
 from bms_core.core.roots import BaseFrameworkObject
 
 from bms_msg.broker.transport import ConnectionMeta
@@ -82,7 +83,7 @@ def connection_key(meta: ConnectionMeta, *, tenant: str | None) -> str:
 
 
 @dataclass(frozen=True)
-class ConnectionRecord:
+class ConnectionRecord(BaseValueObject):
     """一条连接的登记快照（frozen；每次变更产出新快照，避免读到半更新状态）。"""
 
     key: str
@@ -424,7 +425,7 @@ class ConnectionRegistry(BaseFrameworkObject):
 
 
 @dataclass(frozen=True)
-class ConnectionTuning:
+class ConnectionTuning(BaseValueObject):
     """连接参数（值对象；用例经依赖覆盖注入毫秒级参数）。"""
 
     heartbeat_interval_ms: int

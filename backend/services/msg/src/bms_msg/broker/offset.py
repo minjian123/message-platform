@@ -36,9 +36,9 @@ from typing import Final, Protocol
 from bms_core.audit.base import RecordRef
 from bms_core.audit.events import build_operation_event
 from bms_core.core.concurrent import ConcurrentStableList
-from bms_core.core.exceptions import ParamError
+from bms_core.core.exceptions import InternalError, ParamError
 from bms_core.core.logging import get_logger
-from bms_core.core.objects import BaseFrameworkObject, BaseValueObject
+from bms_core.core.objects import BaseDataContract, BaseFrameworkObject, BaseValueObject
 from bms_core.events.base import EventEnvelope
 
 from bms_msg.broker.log import PartitionNotBoundError
@@ -185,7 +185,7 @@ def _epoch_us() -> int:
     return int(time.time() * 1_000_000)
 
 
-class OffsetUnavailableError(RuntimeError):
+class OffsetUnavailableError(InternalError):
     """位点文件存在但不可用（两槽均坏 / 版本过高 / 身份不符）。
 
     **fail-closed 的理由**：任务 §2.5 要求「不得直接归零、不得跳 LEO」。两槽都坏时「最近已持久化位点」
@@ -194,7 +194,7 @@ class OffsetUnavailableError(RuntimeError):
     """
 
 
-class OffsetAuditError(RuntimeError):
+class OffsetAuditError(InternalError):
     """位点重置 / 清理的审计写入失败（操作 fail-closed：没留痕就不该生效）。"""
 
 
@@ -841,7 +841,7 @@ class InMemoryOffsetStore(OffsetStore, OffsetRealigner, OffsetResetter, OffsetEn
 
 
 @dataclass
-class _Entry:
+class _Entry(BaseDataContract):
     """一个位点的进程内状态（`current` 为准，`persisted` / `previous` 供刷盘写双槽）。"""
 
     tenant_id: int
@@ -888,7 +888,7 @@ class _Entry:
 
 
 @dataclass
-class _Snapshot:
+class _Snapshot(BaseDataContract):
     """一次刷盘的快照（取快照后内存可能继续前进，故记下版本号）。"""
 
     entry: _Entry

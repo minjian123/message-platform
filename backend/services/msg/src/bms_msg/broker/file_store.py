@@ -32,7 +32,7 @@ from uuid import uuid4
 from bms_core.core.concurrent import ConcurrentStableDict, ConcurrentStableList, ConcurrentStableSet
 from bms_core.core.exceptions import ParamError
 from bms_core.core.logging import get_logger
-from bms_core.core.objects import BaseValueObject
+from bms_core.core.objects import BaseFrameworkObject, BaseValueObject
 from bms_core.msgclient.payload import COMPRESSION_NONE, DEFAULT_CONTENT_TYPE
 
 from bms_msg.broker.log import (
@@ -221,7 +221,7 @@ class TopicLocation(BaseValueObject):
     """主题主键（目录名后缀，删除重建同名时天然隔离）。"""
 
 
-class PartitionDirectory:
+class PartitionDirectory(BaseFrameworkObject):
     """`topic_id` → 目录三段的进程内登记表（无 await，单事件循环内原子）。
 
     生命周期随进程：多实例各持一份（跨实例归 8B_05，与 01-7 主题缓存同口径）。
@@ -396,7 +396,7 @@ class FileSlice(BaseValueObject):
     """记录总长（含 4 字节 `length` 字段）。"""
 
 
-class _PartitionLog:
+class _PartitionLog(BaseFrameworkObject):
     """单个分区的段列表 + LEO + 起点 + 写锁 + fsync 状态。"""
 
     def __init__(

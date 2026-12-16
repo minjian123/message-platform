@@ -16,6 +16,7 @@ import time
 from collections.abc import Callable
 from typing import cast
 
+from bms_core.api.middleware import BaseMiddleware
 from bms_core.core.concurrent import ConcurrentStableDict
 from bms_core.core.config import AuditLogSettings
 from bms_core.core.context import get_current_user_id, get_scope_context
@@ -104,7 +105,7 @@ def _user_id_of(scope: Scope) -> int | None:
     return get_current_user_id()
 
 
-class AccessAnomalyAuditMiddleware:
+class AccessAnomalyAuditMiddleware(BaseMiddleware):
     """访问异常审计中间件：响应结束后对 401 / 403 / 429 补一条普通审计。"""
 
     def __init__(

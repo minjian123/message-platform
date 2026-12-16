@@ -20,6 +20,7 @@ from datetime import datetime
 from bms_core.core.concurrent import ConcurrentStableFrozenList, ConcurrentStableList, ConcurrentStableSet
 from bms_core.core.context import get_current_user_id
 from bms_core.core.exceptions import ConfigError, ParamError, ResourceAccessDeniedError, ServiceUnavailableError
+from bms_core.core.objects import BaseFrameworkObject, BaseValueObject
 from bms_core.db.unit_of_work import UnitOfWork
 from bms_core.resource_scope.acl import AclContext, BaseResourceAcl, current_roles
 from sqlalchemy.exc import IntegrityError
@@ -60,7 +61,7 @@ __all__ = [
 
 
 @dataclass(frozen=True)
-class AclRuleSpec:
+class AclRuleSpec(BaseValueObject):
     """一条待写入的 ACL 规则（API 层校验后传入）。"""
 
     namespace: str
@@ -72,7 +73,7 @@ class AclRuleSpec:
 
 
 @dataclass(frozen=True)
-class AclRuleView:
+class AclRuleView(BaseValueObject):
     """规则响应 / 审计快照（提交后不依赖 ORM 会话）。"""
 
     acl_id: int
@@ -109,7 +110,7 @@ class AclRuleView:
 
 
 @dataclass(frozen=True)
-class AclChange:
+class AclChange(BaseValueObject):
     """一次写入结果（`audit_action=None` 表示幂等未变更）。"""
 
     view: AclRuleView
@@ -118,7 +119,7 @@ class AclChange:
     changed: bool
 
 
-class TopicAclService:
+class TopicAclService(BaseFrameworkObject):
     """ACL 异步守卫：装载快照 + 调端口（判定单点在 `MsgTopicAcl`）。
 
     **会话隔离（05-3-1）**：`rules` / `scopes` 必须绑定**守卫专用会话**（`get_topic_acl_session`），
@@ -273,7 +274,7 @@ class TopicAclService:
         )
 
 
-class TopicAclAdminService:
+class TopicAclAdminService(BaseFrameworkObject):
     """ACL 管理面写入服务（批量授予 / 更新 / 收回）。"""
 
     def __init__(

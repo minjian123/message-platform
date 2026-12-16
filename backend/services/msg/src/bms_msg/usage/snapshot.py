@@ -22,6 +22,7 @@ from pathlib import Path
 
 from bms_core.core.concurrent import ConcurrentStableDict
 from bms_core.core.logging import get_logger
+from bms_core.core.objects import BaseFrameworkObject, BaseValueObject
 from bms_core.db.session import DbSession
 from sqlalchemy import func, select
 
@@ -39,7 +40,7 @@ _LOGGER = get_logger("bms_msg.usage")
 
 
 @dataclass(frozen=True)
-class UsageSnapshot:
+class UsageSnapshot(BaseValueObject):
     """一次用量快照（七项；不可用值为 `None`）。"""
 
     topic_count: int
@@ -86,7 +87,7 @@ class UsageSnapshot:
 
 
 @dataclass(frozen=True)
-class _SampleEntry:
+class _SampleEntry(BaseValueObject):
     """存储采样缓存条目。"""
 
     sampled_at: float
@@ -96,7 +97,7 @@ class _SampleEntry:
     """字节数；扫描失败为 None。"""
 
 
-class StorageUsageSampler:
+class StorageUsageSampler(BaseFrameworkObject):
     """租户存储用量采样器（目录扫描 + TTL 缓存 + 失败降级）。"""
 
     def __init__(
@@ -167,7 +168,7 @@ class StorageUsageSampler:
         return total
 
 
-class UsageSnapshotService:
+class UsageSnapshotService(BaseFrameworkObject):
     """用量快照服务（请求级会话 + 进程级运行态）。"""
 
     def __init__(

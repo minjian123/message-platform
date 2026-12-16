@@ -22,7 +22,7 @@ from datetime import datetime
 from hashlib import sha256
 
 from bms_core.core.concurrent import ConcurrentStableDict, ConcurrentStableList, ConcurrentStableSet
-from bms_core.core.exceptions import ParamError
+from bms_core.core.exceptions import InternalError, ParamError
 from bms_core.core.objects import BaseFrameworkObject, BaseValueObject
 from bms_core.msgclient.payload import COMPRESSION_NONE, DEFAULT_CONTENT_TYPE
 
@@ -44,7 +44,7 @@ PartitionKey = tuple[int, int]
 """分区键：`(topic_id, partition_no)`。"""
 
 
-class PartitionNotBoundError(RuntimeError):
+class PartitionNotBoundError(InternalError):
     """分区目录未登记（`topic_id` 未经 `TopicRouter.resolve()` 解析过）。
 
     程序性错误：属装配 / 接线缺陷，不是客户端可纠正的输入错误，按 500 暴露。

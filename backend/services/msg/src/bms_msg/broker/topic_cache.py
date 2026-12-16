@@ -16,7 +16,7 @@ import time
 from collections.abc import Callable
 from dataclasses import dataclass
 
-from bms_core.core.objects import BaseValueObject
+from bms_core.core.objects import BaseFrameworkObject, BaseValueObject
 
 from bms_msg.core.config import TOPIC_CACHE_TTL_MS
 from bms_msg.models.topic import MsgTopic
@@ -99,7 +99,7 @@ class TopicSnapshot(BaseValueObject):
         )
 
 
-class TopicCache:
+class TopicCache(BaseFrameworkObject):
     """进程内主题快照缓存（无锁：`get` / `put` / `invalidate` 全程无 `await`，单事件循环内原子）。"""
 
     def __init__(self, *, ttl_ms: int = TOPIC_CACHE_TTL_MS, clock: Callable[[], int] = _epoch_ms) -> None:

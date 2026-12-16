@@ -15,6 +15,7 @@ from dataclasses import dataclass
 from typing import cast
 
 from bms_core.core.concurrent import ConcurrentStableDict, ConcurrentStableList
+from bms_core.core.objects import BaseValueObject
 from bms_core.services.module_registry import product_form_record
 
 __all__ = ["PRODUCT_KEY", "USAGE_FORM_CODE", "UsageColumn", "column_payloads", "usage_columns", "usage_row"]
@@ -27,7 +28,7 @@ USAGE_FORM_CODE = "msg_usage"
 
 
 @dataclass(frozen=True)
-class UsageColumn:
+class UsageColumn(BaseValueObject):
     """用量投影的一列（不可变）。
 
     Attributes:

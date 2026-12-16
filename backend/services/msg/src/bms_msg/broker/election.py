@@ -27,6 +27,7 @@ from bms_core.core.concurrent import (
     ConcurrentStableFrozenList,
     ConcurrentStableList,
 )
+from bms_core.core.exceptions import InternalError
 from bms_core.core.logging import get_logger
 from bms_core.core.objects import BaseFrameworkObject, BaseValueObject
 
@@ -101,7 +102,7 @@ _SWITCH_AUDIT_PATH = "/internal/msg/partition/failover"
 """内部切换动作的审计路径（不是 HTTP 端点，只用于审计定位）。"""
 
 
-class LeaderSwitchError(RuntimeError):
+class LeaderSwitchError(InternalError):
     """切换被拒绝 / 失败（内部领域错误；管理面 06-2 据此给 409 / 503）。"""
 
     def __init__(self, reason: str, detail: str = "") -> None:

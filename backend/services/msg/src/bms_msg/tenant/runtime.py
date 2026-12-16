@@ -22,9 +22,9 @@ from typing import Protocol
 
 from bms_core.audit.events import build_operation_event
 from bms_core.core.concurrent import ConcurrentStableDict
-from bms_core.core.exceptions import ConfigError, TenantNotFoundError, TenantSuspendedError
+from bms_core.core.exceptions import ConfigError, InternalError, TenantNotFoundError, TenantSuspendedError
 from bms_core.core.logging import get_logger
-from bms_core.core.objects import BaseValueObject
+from bms_core.core.objects import BaseDataContract, BaseFrameworkObject, BaseValueObject
 from bms_core.tenant.guard import BaseTenantGuard, TenantTarget
 from bms_core.tenant.lifecycle import TenantLifecycleContext
 
@@ -62,11 +62,11 @@ __all__ = [
 _LOGGER = get_logger("bms_msg.tenant_runtime")
 
 
-class TenantLifecycleAuditError(Exception):
+class TenantLifecycleAuditError(InternalError):
     """生命周期强审计失败（删除 / 清理必须留痕，失败即不推进动作）。"""
 
 
-class GuardTenantAvailability:
+class GuardTenantAvailability(BaseFrameworkObject):
     """延迟转投的租户可用性适配器（复用基座 `BaseTenantGuard`，不建本地状态）。
 
     与数据面同源：`guard.require()` 走租户源与全局版本戳；停用 / 不存在返回 False，租户源不可达
@@ -101,7 +101,7 @@ class GuardTenantAvailability:
 
 
 @dataclass
-class TenantLifecycleMetrics:
+class TenantLifecycleMetrics(BaseDataContract):
     """生命周期消费的进程内计数（外部指标出口归 06-3）。"""
 
     applied: int = 0
@@ -258,7 +258,7 @@ class DelayTenantStore(Protocol):
         ...
 
 
-class TenantLifecycleRuntime:
+class TenantLifecycleRuntime(BaseFrameworkObject):
     """生命周期动作所需的进程级依赖集合。"""
 
     def __init__(
